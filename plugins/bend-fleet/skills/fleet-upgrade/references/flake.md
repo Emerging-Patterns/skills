@@ -61,11 +61,10 @@ and in `ez.toml`:
 [tools.bolt]
 git = "https://github.com/Emerging-Patterns/bolt"
 tag = "v1.19.0"
-root = "."
 entry = "main.bend"
 ```
 
-After `ez lock --upgrade --package bolt` and `nix flake lock`, `flake.lock`
+After `ez lock` and `nix flake lock`, `flake.lock`
 holds exactly `bend`, `ez` and `nixpkgs`, with no `bolt` and no `ez_2`. If it
 still has either, some input is missing its `follows`.
 
