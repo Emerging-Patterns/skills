@@ -359,8 +359,8 @@ In every repo, one PR:
   account's token, which may have no access to a new repo (noah-emp got a
   403 on ezmcp and ezsys).
 - `[tools.bolt]` at bolt's new tag. ez has no `add --tool`. Write the table
-  with `git`, `tag`, `root = "."` and `entry = "main.bend"`, then run
-  `$EZ lock --upgrade --package bolt`, which fills in `rev` and `narHash`.
+  with `git`, `tag` and `entry = "main.bend"`, then run `$EZ lock`, which
+  resolves the tag and records its `rev` and `narHash` in `ez.lock.toml`.
   bolt itself has no pin, because it lints itself with the bolt it builds.
 - Drop `extraFlags` from `mkProofs`. Current ez's `ez test` takes no flags
   (`ez prove` is the proof gate), and the old `--unit-only` was silently

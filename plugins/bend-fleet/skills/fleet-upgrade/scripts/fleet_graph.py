@@ -9,8 +9,10 @@ Reads each clone's default branch as checked out (refresh first: git fetch,
 checkout the default branch, merge --ff-only). For every repo it reports:
 
   deps   - [deps.*] in ez.toml: key, git url, tag, hash, and whether that hash
-           is on the hub (GET <hub>/<hash>/manifest == 200)
-  tools  - [tools.*] pins (bolt as a lint tool, for example)
+           is on the hub (GET <hub>/<hash>/manifest == 200). ez.toml says only
+           what was asked for, so the hash and commit come from the section
+           of the same name in ez.lock.toml
+  tools  - [tools.*] pins (bolt as a lint tool, for example), likewise
   flake  - flake.lock inputs that point at other fleet repos, with their rev
   latest - the repo's newest GitHub release tag (gh), and how many commits
            the default branch is ahead of it
@@ -42,7 +44,7 @@ HUB = "https://hub.bend-lang.com"
 
 
 def load_ledger(path):
-    """ez.toml as nested dicts. ez writes flat tables of `key = "string"`, so
+    """ez.toml or ez.lock.toml as nested dicts. ez writes flat tables of `key = "string"`, so
     this is enough when tomllib (Python 3.11+) is missing."""
     try:
         import tomllib
@@ -64,6 +66,15 @@ def load_ledger(path):
         if m and cur is not None:
             cur[m.group(1)] = m.group(2)
     return doc
+
+
+def pinned(ask, pin):
+    """An ez.toml section with what ez.lock.toml resolved it to. A section an
+    older ez wrote holds its own pin, and one edited since the lock was made
+    has none: the lock's answers another version."""
+    if ask.get("hash") or any(ask.get(k) != pin.get(k) for k in ("hub", "tag")):
+        return ask
+    return {**pin, **ask}
 
 
 def sh(*args, cwd=None):
@@ -148,11 +159,15 @@ def repo_info(path):
     led = os.path.join(path, "ez.toml")
     if os.path.exists(led):
         doc = load_ledger(led)
+        lock = os.path.join(path, "ez.lock.toml")
+        pins = load_ledger(lock) if os.path.exists(lock) else {}
         for k, d in (doc.get("deps") or {}).items():
+            d = pinned(d, (pins.get("deps") or {}).get(k, {}))
             info["deps"].append({"key": k, "git": d.get("git"), "slug": slug(d.get("git")),
                                  "tag": d.get("tag"), "rev": d.get("rev"), "hash": d.get("hash"),
                                  "hub": d.get("hub"), "entry": d.get("entry")})
         for k, t in (doc.get("tools") or {}).items():
+            t = pinned(t, (pins.get("tools") or {}).get(k, {}))
             info["tools"].append({"key": k, "slug": slug(t.get("git")), "tag": t.get("tag"), "rev": t.get("rev")})
         info["publish_as"] = (doc.get("package") or {}).get("publish-as")
         info["entry"] = (doc.get("package") or {}).get("entry") or "main.bend"
@@ -230,7 +245,8 @@ def main():
             print(f"   SHIPPED SINCE {r['latest']}, NOT RELEASED: {', '.join(r['shipped'])}")
         for d in r["deps"]:
             stale = "" if not d["latest"] or d["tag"] == d["latest"] else f"  -> {d['latest']}"
-            print(f"   dep  {d['key']:<10} {d['tag'] or d['rev'][:10] if d['rev'] else d['hub']:<10} {d['hash']}  hub={'ok' if d['on_hub'] else 'MISSING'}{stale}")
+            ref = d["tag"] or (d["rev"] or "")[:10] or d["hub"] or "-"
+            print(f"   dep  {d['key']:<10} {ref:<10} {d['hash'] or 'not locked'}  hub={'ok' if d['on_hub'] else 'MISSING'}{stale}")
         for t in r["tools"]:
             print(f"   tool {t['key']:<10} {t['tag'] or (t['rev'] or '')[:10]}")
         for f in r["flake"]:
