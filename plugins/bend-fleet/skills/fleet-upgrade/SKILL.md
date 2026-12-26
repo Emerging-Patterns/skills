@@ -432,7 +432,9 @@ one, so the hub keeps the old README until something else releases:
   line names the version once, and an address (`127.0.0.1`) or a dependency's
   version stays outside. An example that holds one lists the package's own
   imports first and closes the block with a `# x-release-please-end` comment
-  after them, inside the fence.
+  after them, inside the fence. The config also sets `"always-update": true`:
+  without it an open release PR is left alone until its notes change, so a
+  README line tracked since then is released naming the old version.
 - Don't write the package's hash. The README is part of what is hashed, so no
   README can state its own. Link to `https://hub.bend-lang.com/name/<name>@X.Y.Z.0`,
   which answers with it, for pinning by content.
