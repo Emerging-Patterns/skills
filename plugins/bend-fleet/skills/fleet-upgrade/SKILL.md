@@ -55,6 +55,11 @@ updated in one final pass.
   `SOME PROOFS FAIL` whose only error is that defs rely on unsafe or foreign
   code, which since bend 2.0.32 is the verdict on any program that reaches
   an effect.
+- `scripts/readme_versions_check.py REPO HUB-NAME` checks that release-please
+  keeps the README's versions right: it runs release-please's update rule
+  over `README.md` with a made-up version, and fails on a mention of the
+  package that is stale or not tracked, on anything else a release would
+  rewrite, and on a dependency's version the sources don't use.
 
 ## 0. Prepare
 
@@ -410,10 +415,32 @@ one, so the hub keeps the old README until something else releases:
 
 - **Install** leads with plain Bend and the hub name:
   `import <name>@X.Y.Z.0/main.bend as X`, which bend resolves at the hub and
-  fetches on first run. Name the version, and give the hash it resolves to
-  once, for pinning by content. ez (`ez add <org>/<repo>`) comes second.
+  fetches on first run. ez (`ez add <org>/<repo>`) comes second.
+- **release-please writes the package's own version**, not you. `README.md`
+  is in `extra-files` in `.github/release-please-config.json` (type
+  `generic`), and every place that names `<name>@X.Y.Z.0` is in a block:
+
+  ````
+  <!-- x-release-please-start-version -->
+  ```
+  import <name>@X.Y.Z.0/main.bend as X
+  ```
+  <!-- x-release-please-end -->
+  ````
+
+  In a block it rewrites the first `N.N.N` of every line, whatever it is: a
+  line names the version once, and an address (`127.0.0.1`) or a dependency's
+  version stays outside. An example that holds one lists the package's own
+  imports first and closes the block with a `# x-release-please-end` comment
+  after them, inside the fence.
+- Don't write the package's hash. The README is part of what is hashed, so no
+  README can state its own. Link to `https://hub.bend-lang.com/name/<name>@X.Y.Z.0`,
+  which answers with it, for pinning by content.
 - State the bend the package needs (2.0.32+ for anything reading argv or
-  the new verdict) and the one it is built and checked on.
+  the new verdict). For the one it is built and checked on, point at
+  `flake.nix`: nothing updates a number written here.
+- A **dependency's** version in an example is not tracked: move it by hand
+  when you bump that dependency.
 - A **tool** whose entry is its program (bolt; ez as `ezx` since 1.4.0) is
   built from the hub with nothing but bend: a file holding
   `import <name>@<ver>/main.bend as T` and `def main() -> IO(Unit): T.main()`,
@@ -421,8 +448,10 @@ one, so the hub keeps the old README until something else releases:
 - Every import names the current release with paths valid at that tag. A
   snippet that names a type imports the module that defines it
   (`…/src/value.bend` for ezjson's `Json`).
-- Run `scripts/readme_hub_check.sh README.md <hash>` until it exits 0. Note
-  a fetch from the hub can time out: retry before debugging.
+- Run `scripts/readme_versions_check.py . <name>` and
+  `scripts/readme_hub_check.sh README.md <hash>` until both exit 0. Note
+  a fetch from the hub can time out: retry before debugging. On an open
+  release PR the second one fails, since its version isn't on the hub yet.
 
 ## 6. Finish
 
