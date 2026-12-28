@@ -59,17 +59,18 @@ and in `ez.toml`:
 
 ```toml
 [tools.bolt]
-git = "https://github.com/Emerging-Patterns/bolt"
-tag = "v1.19.0"
-entry = "main.bend"
+hub = "bolt@1.90.0.0"
 ```
+
+A tool pinned by its hub name needs ez 1.36.0 or later as the flake's `ez`
+input.
 
 After `ez lock` and `nix flake lock`, `flake.lock`
 holds exactly `bend`, `ez` and `nixpkgs`, with no `bolt` and no `ez_2`. If it
 still has either, some input is missing its `follows`.
 
 The three systems need ez v1.12.0 or later (its `lib.${system}` and
-`packages.${system}` cover them) and bolt v1.19.0 or later in `[tools.bolt]`.
+`packages.${system}` cover them) and bolt 1.19.0 or later in `[tools.bolt]`.
 `ci.yml` calls `nix-flake-check.yml` at actions 5b0aa4f or later, which runs
 `nix flake check` on Linux x86_64, Linux arm64 and macOS arm64 runners. A
 `nix flake check --no-build --all-systems` on one machine can't stand in for
