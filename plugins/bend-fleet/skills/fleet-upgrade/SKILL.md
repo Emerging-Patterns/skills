@@ -363,10 +363,18 @@ In every repo, one PR:
   device-code login the user approves) rather than borrowing another
   account's token, which may have no access to a new repo (noah-emp got a
   403 on ezmcp and ezsys).
-- `[tools.bolt]` at bolt's new tag. ez has no `add --tool`. Write the table
-  with `git`, `tag` and `entry = "main.bend"`, then run `$EZ lock`, which
-  resolves the tag and records its `rev` and `narHash` in `ez.lock.toml`.
-  bolt itself has no pin, because it lints itself with the bolt it builds.
+- `[tools.bolt]` at bolt's new release, by its hub name:
+  `hub = "bolt@X.Y.Z.0"` and nothing else in the table. Edit the version,
+  then run `$EZ lock`, which records the package's hash and the files of
+  everything it imports in `ez.lock.toml`, so bolt builds with git asked
+  nothing. `$EZ lock --upgrade` does not move a hub pin, and `ez tool` refuses
+  one edited since the lock was made. An ez older than 1.36.0 cannot read such
+  a pin: move the flake's `ez` input to 1.36.0 or later in the same PR. Wait
+  for bolt's publish job, not only its tag. bolt itself has no pin, because it
+  lints itself with the bolt it builds.
+- Run the bolt you pinned. A dev shell or a PATH left from before the bump
+  still has the old one, and an old formatter undoes what the new linter
+  asks for: compare `bolt --version` with the pin first.
 - Drop `extraFlags` from `mkProofs`. Current ez's `ez test` takes no flags
   (`ez prove` is the proof gate), and the old `--unit-only` was silently
   ignored.
