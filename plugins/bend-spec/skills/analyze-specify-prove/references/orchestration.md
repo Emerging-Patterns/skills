@@ -35,8 +35,9 @@ Give each agent:
 - the exact checks to run and report: the proof gate count, bolt's error
   count, the fresh-clone `cmp`, and master-versus-branch runs for each
   behavior change;
-- which laws must not change (an existing law file's statement changes
-  only with the user's agreement);
+- which existing laws the goal is expected to change, and that any other
+  law changes only when the work calls for it, with the reason in the
+  report;
 - its own build script and scratch paths (below);
 - the instruction to merge origin's main into its branch before it
   reports, so the lead verifies what will actually merge;

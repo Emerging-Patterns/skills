@@ -179,8 +179,8 @@ the World and planner pattern, and law quality checks are in
    the change that deleted them).
 2. **Retire closed laws and land the law files.** Delete the closed laws
    that point toward nothing, and move the laws that already prove a
-   guarantee into its law file. For the rest, recommend deleting them all
-   at once and ask the maintainer.
+   guarantee into its law file. Delete the rest all at once too, and list
+   them in the PR.
    bolt deleted all 257 in one PR, because they encoded wrong assumptions
    about Bend. ez first kept 53 as `# toward` trails, then deleted the
    last 40 in one change once the unproved guarantees' real laws were

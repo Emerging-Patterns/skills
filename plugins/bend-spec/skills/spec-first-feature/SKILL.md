@@ -72,20 +72,21 @@ Which of these it is decides what you are allowed to edit:
 | Bug in internal behavior, not interface | A law file for the class of behavior the bug broke; its prose says it is internal, not interface |
 | Refactor | Nothing. Proof files and lemmas may be rewritten |
 
-Law files are written by agents, never by the user, but each one is a
-claim the user owns: behavior that must not change without review. That
-covers the interface a library guarantees and internal behavior alike; the
-prose says which it is. Ask the user before changing what an existing law
-file says. Don't edit a law to make its proof pass: when a proof won't go
-through, the code or the plan is usually wrong, not the claim. There are
-exceptions. A law still being written in this change is a draft, and it
-can move while you find out what it should say. An existing law can also
-be wrong for a good reason: it overstated what the code can keep, or it
-pinned an accident. Change it then, say why in the PR, and have it
-reviewed. Deleting a law,
-narrowing a file's prose, or moving a claim from a law to a trusted
-comment weakens a guarantee, so it is also a behavior change that needs
-review.
+Law files are written by agents. They cover the interface a library
+guarantees and internal behavior alike; the prose says which it is. Change
+an existing law whenever the change you are making calls for it: a new
+flag that a law about every line has to allow for, a law that overstated
+what the code can keep, one that pinned an accident. Do it in the same PR
+and name the law there with the reason. There is no need to ask first or
+to split the work around it. A law still being written in this change is a
+draft, and it can move while you find out what it should say.
+
+What is not fine is removing or weakening a law for no good reason, or
+editing one so that code which breaks it passes: when a proof won't go
+through, the code or the plan is usually wrong, not the claim. Deleting a
+law, narrowing a file's prose, or moving a claim from a law to a trusted
+comment weakens a guarantee, so the PR says what is lost and why it is
+worth it.
 
 `laws/` is not only the interface. Anything that should not change
 without someone deciding it should, a fixed bug included, gets a law file,

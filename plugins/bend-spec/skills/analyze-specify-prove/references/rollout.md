@@ -41,7 +41,7 @@ framing, refusals, then content properties like round trips. This proves
 the cheap guarantees early and tells you how expensive the hard ones
 really are. A guarantee that turns out too expensive to prove becomes a
 trusted comment on the code with a written reason, which is a visible
-weakening the maintainer approves, never a silent one.
+weakening the PR names, never a silent one.
 
 Behavior changes in ez came in between: the proof gate as its own command
 (#54), the lock's inputs (#55), the gitignore allowlist (#56), tag
