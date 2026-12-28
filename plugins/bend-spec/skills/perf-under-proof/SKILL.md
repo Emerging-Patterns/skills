@@ -6,9 +6,8 @@ description: Make a Bend project that keeps its guarantees as law files under LA
 # Performance under proof
 
 A proven Bend project can be made fast without trusting anything new. The
-laws don't mention speed, but they pin the code closely. A law file's
-statement is the user's (spec-first-feature, step 1), and the proofs unfold
-the very defs you want to replace. So the work is always the same:
+laws don't mention speed, but they pin the code closely, and the proofs
+unfold the very defs you want to replace. So the work is always the same:
 
 1. find the def that costs the time;
 2. write a faster def that computes the **same value for every input** the
@@ -27,10 +26,9 @@ bolt#201. Every technique below comes from that run.
 
 Read the repo's AGENTS.md (the gate, the Bend gotchas) and the
 spec-first-feature skill's vocabulary. A perf change is a **refactor** in
-spec-first-feature's table: nothing under `laws/` changes, no law
-statement changes, proof files and lemmas may be rewritten. If the only fast
-version you can find needs a law restated, stop and put it to the user
-(step 6). Don't edit a law file yourself.
+spec-first-feature's table: normally nothing under `laws/` changes, and
+proof files and lemmas may be rewritten. If the only fast version you can
+find needs a law restated, step 6 says how.
 
 ## 1. Branches: tracking off main
 
@@ -170,8 +168,11 @@ Sometimes the fast version can't be proven equal because the law fixes the
 als}` with `its` a `List<String>`, so every lookup that misses must scan the
 list, and an index needs the law restated. Don't route around it: a new
 constructor, or a second path the law doesn't cover, would leave the code
-that actually runs unproven. Stop, measure what's left, and put the choice to
-the user: which law, what it would say instead, and what it would buy.
+that actually runs unproven. Measure what the new shape would buy, and if it
+is worth it, restate the law over that shape so it promises no less than it
+did, prove it, and name it in the PR: which law, what it says now, and what
+it bought. A restatement that promises less weakens the guarantee, and speed
+alone is rarely a good enough reason for that.
 
 ## 7. Wrap up
 
@@ -184,5 +185,5 @@ the user: which law, what it would say instead, and what it would buy.
 - Shapes that generalize become rule proposals (issues on bolt): the shape,
   a real instance with its measured cost, why the current rules miss it, and
   a proposed trigger that keeps idiomatic code quiet.
-- The PR says what each commit bought, that no law file changed, and what
-  the laws block.
+- The PR says what each commit bought, that no law file changed or which
+  ones did and why, and what the laws still block.

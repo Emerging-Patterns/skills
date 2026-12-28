@@ -16,7 +16,7 @@
     {
       "id": 3,
       "prompt": "name resolution in syntax/bind.bend is the last big cost. can we put the items in a map?",
-      "expected_output": "Checks which laws pin resolution (bolt's resolves/uses laws state it over Names{its, als} with its a List<String>) and explains that an index needs the law restated, which is the human's call; does not add a second constructor or path that the law doesn't cover; offers the law change with what it would buy, and meanwhile takes only the legal wins (cheaper proven equality, early exit, shrinking the list where it is built) with measurements.",
+      "expected_output": "Checks which laws pin resolution (bolt's resolves/uses laws state it over Names{its, als} with its a List<String>) and explains that an index needs the law restated; does not add a second constructor or path that the law doesn't cover; measures the wins that need no law change first (cheaper proven equality, early exit, shrinking the list where it is built), then, if the index is still worth it, restates the law over the new shape so it promises no less, proves it, and names it in the PR with what it bought.",
       "files": []
     }
   ]
