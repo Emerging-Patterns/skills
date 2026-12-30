@@ -1,3 +1,5 @@
+![skills](https://raw.githubusercontent.com/Emerging-Patterns/.github/main/assets/banners/skills.png)
+
 # skills
 
 Shared Claude Code skills for Emerging-Patterns [Bend 2](https://github.com/bendlang/bend) projects, packaged as a plugin marketplace.
