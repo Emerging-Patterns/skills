@@ -16,7 +16,7 @@
     {
       "id": 3,
       "prompt": "ez add ../eztoml from inside ez/ fetches from the wrong directory. fix it",
-      "expected_output": "Finds the decided guarantee (EZ-LED-8 in ez's SPEC.md, or the law file that took it over: a relative path is kept as typed) instead of inventing a new one; puts the decision in a pure planner/helper over explicit inputs (cwd, target) rather than inside IO; a quantified law over every relative target and cwd in that guarantee's law file; watches `bend PROOF.bend` fail first; asks before changing what an existing law file says; runs ez prove, the non-nix readme gate if the build is touched, and bolt at ez's pinned version.",
+      "expected_output": "Finds the decided guarantee in ez's laws/ (relative path kept as typed) instead of inventing a new one; puts the decision in a pure planner/helper over explicit inputs (cwd, target) rather than inside IO; a quantified law over every relative target and cwd in that guarantee's law file; watches `bend PROOF.bend` fail first; runs ez prove, the non-nix readme gate if the build is touched, and bolt at ez's pinned version.",
       "files": []
     }
   ]

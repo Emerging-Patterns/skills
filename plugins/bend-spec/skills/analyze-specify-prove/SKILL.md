@@ -1,6 +1,6 @@
 ---
 name: analyze-specify-prove
-description: Bring an existing Bend project (or a large area of one) under a machine-checked spec, the way ez and bolt were. Audit what its laws, tests and docs actually prove against the code and the real binary, write the RFC and one law file per guarantee, settle the behavior changes with the maintainer, then roll out quantified laws across many PRs, fixing the real bugs found along the way, until every guarantee is a law file `bend PROOF.bend` checks and the headline guarantees are proved. Use this whenever the spec, the laws and the behavior of a repo disagree or nobody knows what is proved, for requests like "bring eztoml under spec", "audit the laws in snap", "our tests don't catch anything", "fix this repo's spec", "make shake's guarantees provable", "spec overhaul", "most of these laws are closed", "write an RFC for what X guarantees", or "put the rest of ez's commands in planner form". For adding one feature to a project whose laws are already trustworthy, use spec-first-feature instead.
+description: Bring an existing Bend project (or a large area of one) under a machine-checked spec, the way ez and bolt were. Audit what its laws, tests and docs actually prove against the code and the real binary, settle the behavior changes with the maintainer, write one law file per guarantee under laws/, then roll out quantified laws across many PRs, fixing the real bugs found along the way, until every guarantee is a law file `bend PROOF.bend` checks and the headline guarantees are proved. Use this whenever the laws, docs and behavior of a repo disagree or nobody knows what is proved, for requests like "bring eztoml under spec", "audit the laws in snap", "our tests don't catch anything", "fix this repo's spec", "make shake's guarantees provable", "spec overhaul", "most of these laws are closed", or "put the rest of ez's commands in planner form". For adding one feature to a project whose laws are already trustworthy, use spec-first-feature instead.
 ---
 
 # Analyze, specify, prove
@@ -14,8 +14,10 @@ stages, and debugging runs through all of them:
 
 1. **Analyze**: find out what the project actually does and what its laws
    actually prove, from the code and the running binary, not from the docs.
-2. **Specify**: write the guarantees, decide every disagreement with the
-   maintainer, and record the decisions in an RFC and the law files.
+2. **Specify**: settle every disagreement with the maintainer in a
+   decision list, and record the guarantees directly in `laws/<Name>.bend`
+   and trusted assumptions in `# Trusted, not proved:` code comments. No
+   `docs/rfc/` or `SPEC.md` files are committed to the repo.
 3. **Prove**: retire the laws that prove nothing, move decisions out of IO
    so laws can reach them, and land quantified laws PR by PR until the
    guarantees are proved.
@@ -33,8 +35,8 @@ moving a project that already has SPEC.md to the law layout.
 ## The positions this method rests on
 
 Both ez and bolt reached these, and the rest of the skill follows from
-them. Adopt them explicitly in the RFC so the maintainer can disagree
-early rather than late.
+them. State them upfront in the audit so the maintainer can disagree early
+rather than late.
 
 - **Proved, or trusted on the code.** A guarantee is a law file whose
   quantified laws pass the proof gate. What the gate cannot check (another
@@ -43,8 +45,8 @@ early rather than late.
   that assumes it, or a citation of a dependency's law file. A guarantee
   proved only in part says so in its prose; that is not a third level.
   Intermediate levels ("checked on examples", "agrees with an oracle")
-  were tried and abandoned in both RFCs: they are tests under another name,
-  and they make readers overestimate what is guaranteed.
+  were tried and abandoned: they are tests under another name, and they
+  make readers overestimate what is guaranteed.
 - **A closed law has no standing.** A law with no binder is a unit test
   the checker runs. It is too weak to protect a behavior (a refactor that
   breaks every other input passes) and too strong to let it change (it
@@ -64,21 +66,23 @@ early rather than late.
 
 ## 0. Orient and scope
 
-Read the project's AGENTS.md or CLAUDE.md, README, any existing LAWS.bend,
-SPEC.md or RFC, `bolt.bend`, the flake checks and the CI workflow. Find out
+Read the project's AGENTS.md or CLAUDE.md, README, any existing LAWS.bend
+and `laws/`, `bolt.bend`, the flake checks and the CI workflow. Find out
 which bolt the project pins, since the rules available (`closed`,
 `quantify`) and whether it finds law files by following imports (bolt#257)
 depend on it (spec-first-feature step 0 has the details).
 
 Then agree the scope with the user: the whole project, or one area (one
 command, the lint rules, the parser). A scope that is too wide produces an
-inventory nobody finishes. ez did the whole tool in one RFC but converted
-one command per phase; bolt did the whole linter and ordered the
-guarantees by proof cost.
+audit nobody finishes. ez audited the whole tool and converted one command
+per phase; bolt audited the whole linter and ordered the guarantees by
+proof cost.
 
 Work in the target repo on a branch per PR, starting from current main,
-not a tagged release. The method runs over many PRs and days, so keep the
-progress in the repo (the inventory), not in your head.
+not a tagged release. Keep working audit notes and rollout tracking in the
+conversation, PR descriptions, or local project notes outside the repo
+(such as `~/.superpowers/projects/<project>/`), never as committed
+`docs/rfc/` or `SPEC.md` files.
 
 ## 1. Analyze
 
@@ -118,23 +122,19 @@ where they and the docs disagree. Details and templates are in
   bugs. Do not decide yet which accidents become requirements; that is the
   maintainer's call in stage 2.
 
-Deliver stage 1 as a PR with the inventory (`docs/rfc/<project>-law-inventory.md`)
-and the RFC draft together, with no behavior change. The inventory is the
-evidence the RFC cites.
+Deliver stage 1 as the audit findings and law inventory in the
+conversation (or working notes outside the repo), with no code or behavior
+change yet.
 
 ## 2. Specify
 
-Write the RFC (`docs/rfc/<project>-spec.md`) and, once its decisions are
-in, the law files. Format and style details are in `references/specify.md`.
+Settle the decisions with the maintainer, then write the law files
+directly under `laws/`. Details are in `references/specify.md`.
 
-- **RFC style.** We-voice prose, no em dashes, no numbered headers. A Draft
-  Status section at the top holds every open decision as
-  `- [ ] <!-- REVIEW: ... -->`, resolved in place as
-  `- [x] <!-- REVIEW (resolved): ... -->` with the decision and its
-  evidence, so the history of each decision stays readable. ASCII
-  diagrams go in single-cell tables. Keep Abandoned Ideas: each one records
-  an argument the next agent will make again (for tests, for keeping closed
-  laws, for proving in Lean).
+- **No RFC or SPEC.md files in the repo.** Keep decision rationale in the
+  conversation and PR descriptions (or local project notes outside the
+  repo). The committed artifacts are `laws/<Name>.bend`,
+  `proofs/<Name>.bend`, and `# Trusted, not proved:` comments on the code.
 - **Guarantees.** Wording rules are spec-first-feature step 2: every
   input, "exactly" when both directions matter, name the decision rather
   than the IO. Each trusted assumption gets its reason in the comment on
@@ -146,24 +146,20 @@ in, the law files. Format and style details are in `references/specify.md`.
   established tools: ez's dependency naming follows cargo (package name
   first, `--rename` to override) instead of an invented rule.
 - **Separate interface from internal behavior, per case.** Some fixes
-  become interface guarantees (ez's refusals and naming, EZ-LED-6 to 8);
-  others hold internal behavior in place (directory creation, `doctor` on
-  an empty project). Both get law files, since neither should change
-  without review; the prose of an internal one says it is not interface.
-- **Collect decided behavior changes in their own RFC section.** Each lands
-  as its own PR, separate from the rollout, and a guarantee that depends
-  on one stays partly proved until it lands.
+  become interface guarantees (ez's refusals and naming); others hold
+  internal behavior in place (directory creation, `doctor` on an empty
+  project). Both get law files, since neither should change without review;
+  the prose of an internal one says it is not interface.
+- **Land decided behavior changes as their own PRs,** separate from the
+  rollout; a guarantee that depends on one stays partly proved until it
+  lands.
 - **`laws/` is the single list of guarantees,** one file each, named for
   the behavior, imported from the root LAWS.bend, in bolt's and eztoml's
-  layout. The RFC keeps the reasoning and names each guarantee by its file.
-  Where bolt's rules do not fit the layout, ask bolt's maintainers for a
-  rule change (an issue or PR) instead of bending the layout around the
-  gap.
-- **Fold decisions in as they are made.** Every decision reached later, in
-  a design doc or a PR, goes into the RFC and the law files in the same
-  change.
-  The maintainer had to ask whether recent decisions had been folded in;
-  do not make them ask.
+  layout. Where bolt's rules do not fit the layout, ask bolt's maintainers
+  for a rule change (an issue or PR) instead of bending the layout around
+  the gap.
+- **Update law files as decisions are made.** Every decision reached in a
+  PR updates the affected law file's prose in the same change.
 
 ## 3. Prove
 
@@ -174,7 +170,7 @@ the World and planner pattern, and law quality checks are in
 1. **Lint first, if needed.** Make the tree clean under the bolt you will
    use, with the law rules at warn, so later PRs are not buried in style
    noise. Stay on an older bolt while a newer one's rules would fail you,
-   record why in the RFC, and plan the exit (ez stayed on v0.9.0 while its
+   note why in the PR, and plan the exit (ez stayed on v0.9.0 while its
    `# toward` trails existed, and moved to a bolt with strict `closed` in
    the change that deleted them).
 2. **Retire closed laws and land the law files.** Delete the closed laws
@@ -184,19 +180,18 @@ the World and planner pattern, and law quality checks are in
    bolt deleted all 257 in one PR, because they encoded wrong assumptions
    about Bend. ez first kept 53 as `# toward` trails, then deleted the
    last 40 in one change once the unproved guarantees' real laws were
-   written down in accepted design docs, because the trails no longer told anyone
-   what to prove and they held ez on an old bolt. The inventory's "points
-   toward" column keeps the useful part, the map, either way.
+   planned, because the trails no longer told anyone what to prove and they
+   held ez on an old bolt.
 3. **Put the proof gate in CI,** exactly "the first line `bend PROOF.bend`
    prints is `ALL PROOFS CHECK`", and bolt over the whole tree with
    `closed` at error.
 4. **Convert the IO areas to planner form,** most important guarantee
    first: a World holding only what the command reads, a pure planner
    returning a Plan (effects plus outcome), a thin interpreter trusted to
-   be faithful. Before converting, write a design doc with a spike that
-   proves the riskiest law against the real checker, get the maintainer's
-   decisions on its open questions, and split it into work packages with a
-   dependency DAG.
+   be faithful. Before converting a large area, sketch the World/Plan
+   design and prove the riskiest law in a temporary spike against the real
+   checker, settle open questions with the maintainer, and split the work
+   into independent PRs with a dependency DAG.
 5. **Prove the guarantees,** cheap structural ones first (order
    independence, framing, refusals), content properties later. Each one
    follows spec-first-feature steps 3 to 6.
@@ -245,17 +240,17 @@ hub to test something, and never put model identifiers in repo artifacts.
 
 ## When it is done
 
-The RFC names its own finish line (ez's: every guarantee in the EZ-DOC and
-EZ-RES groups proved, every closed law deleted, and an internal rewrite
-mergeable on the proof gate alone). Around it:
+The agreed finish line is reached (for ez: headline guarantees proved,
+every closed law deleted, and an internal rewrite mergeable on the proof
+gate alone):
 
 - the proof gate, whole-tree bolt and any fresh-clone check in CI, all
-  green.
-- Every closed law deleted, strict `closed` on at error, and any
-  temporary pin on an old bolt lifted.
-- The inventory folded into the RFC (what still matters: findings, the
-  reads table, measurements) and deleted, since it was a progress tracker.
-- New work in the project goes through spec-first-feature.
+  green;
+- every closed law deleted, strict `closed` on at error, and any
+  temporary pin on an old bolt lifted;
+- every guarantee lives in `laws/<Name>.bend` with its proof in
+  `proofs/<Name>.bend`, and no stale `SPEC.md` or `docs/rfc/` files remain;
+- new work in the project goes through spec-first-feature.
 
 ## Reporting
 
@@ -264,5 +259,4 @@ files added, reworded or now fully proved; laws landed and whether each is
 frame or direct; trails or closed laws deleted; behavior changes and how they were
 checked against master; bugs found and whether each became a guarantee or
 a fix with no law file; trusted assumptions added or removed; and what is next in
-the DAG. Keep
-the inventory's progress section saying the same thing.
+the DAG.

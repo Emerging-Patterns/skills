@@ -1,15 +1,11 @@
 # ez specifics
 
-Read these first: ez's README.md; its root LAWS.bend and `laws/` (or
-SPEC.md, below);
-`docs/rfc/ez-spec.md`; and `docs/rfc/ez-lock-planner.md`, which is the
-worked example of a command in planner form. Where they disagree with this
-file, they win.
+Read these first: ez's `AGENTS.md`, `README.md`, and its root `LAWS.bend`
+and `laws/`. Where they disagree with this file, they win.
 
-ez kept a SPEC.md when this was written. Until it moves to `laws/`
-(`references/adopting.md`), this file names its guarantees by the
-requirement IDs SPEC.md and the RFC give them; once it has moved, find the
-law file that took each one over.
+`src/lock/` is the worked example of a command in planner form. Older
+notes below reference historical requirement IDs (`EZ-*`); find the
+matching law file under `laws/`.
 
 ## Commands are planners
 
@@ -126,8 +122,7 @@ undone.
 
 ez had `# toward EZ-X-N` trails, closed laws kept during consolidation. All
 of them were deleted in ez#69 and strict `closed` forbids new ones, so what a
-partly proved guarantee still lacks lives in its prose, the RFC and the
-design docs only.
+partly proved guarantee still lacks lives in its law file's prose only.
 
-ez has no AGENTS.md. Its Bend gotchas are collected in the
-analyze-specify-prove skill's `references/bend-gotchas.md`, in this plugin.
+Its Bend gotchas are collected in `AGENTS.md` and the
+`analyze-specify-prove` skill's `references/bend-gotchas.md`, in this plugin.

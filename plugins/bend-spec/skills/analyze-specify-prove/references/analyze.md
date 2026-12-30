@@ -1,33 +1,29 @@
 # Analyze: what the project actually proves and does
 
-The worked examples are ez's `docs/rfc/ez-law-inventory.md` (read at
-`f009e42`) and bolt's `docs/rfc/bolt-law-inventory.md` (read at `a38e87a`).
-Open one of them before you write your own; the shape below is theirs.
-
 ## Contents
 
-- The inventory document
+- The audit report
 - Classifying laws
-- Checking requirements against the code
+- Checking claims against the code
 - Tracing what a command reads
 - Exercising the real binary
 - Root-causing against the reference implementation
 - Sorting the findings
 - For a linter: rules against their headers
 
-## The inventory document
+## The audit report
 
-Name it `docs/rfc/<project>-law-inventory.md`. It is the companion to the
-RFC, and the RFC cites it for every verdict. State at the top the commit it
-was read at, the bend version, and how the gate and linter were run, so a
-reader can tell stale evidence from current.
+Keep the audit report in the conversation or local working notes outside
+the repo (do not commit a `docs/rfc/` inventory file into the repo). State
+at the top the commit it was read at, the bend version, and how the gate
+and linter were run, so a reader can tell stale evidence from current.
 
 Sections, in this order:
 
 1. **How to read the tables.** Define every column value (below).
 2. **The gate and the linter on the project itself.** Run every PROOF.bend
    and record the first line of output, the exit status and the time; run
-   the pinned bolt over the tree. bolt's inventory found that its own
+   the pinned bolt over the tree. bolt's audit found that its own
    self-lint said "clean" only because the strict rule was off, which is
    the kind of thing this section exists to surface.
 3. **Summary.** Per LAWS.bend: laws, quantified, closed, quantified proved
@@ -36,17 +32,11 @@ Sections, in this order:
    ez's was one real guarantee; bolt's was "nothing about the linter".
    Writing that paragraph honestly is most of the value of the audit.
 4. **Inventory.** One table per LAWS.bend.
-5. **Coverage by requirement.** Each draft requirement and the laws that
+5. **Coverage by guarantee.** Each expected guarantee and the laws that
    point toward it.
-6. **Requirements against code.** Verdicts, below.
+6. **Claims against code.** Verdicts, below.
 7. **What each command reads.** Below.
 8. **Findings.** Sorted, below.
-
-Later it gains a progress section per rollout phase (ez: "Phase three
-progress", one row per work package with state and what landed). Keep it
-current in every PR; it is how the maintainer and the next agent know where
-things stand. When the rollout ends, fold what still matters into the RFC
-and delete the file.
 
 ## Classifying laws
 
@@ -141,35 +131,30 @@ Record each result as "Confirmed" in the findings, with the command.
 
 When the project and another tool disagree, find out which is right from
 the other tool's source, not from the project's docs or comments. ez's
-"sha256" folded each character to its low byte. The RFC first kept the
-fold, believing bend did the same. Reading bend's own source (the JS is
-embedded in the bend binary; `strings $(which bend) | grep -n createHash`
-finds it) showed `createHash("sha256").update(text)`, which hashes UTF-8,
-and a publish of a non-ASCII file confirmed it. The REVIEW item was marked
-"resolved, then reversed" with that evidence.
+"sha256" folded each character to its low byte. Reading bend's own source
+(the JS is embedded in the bend binary; `strings $(which bend) | grep -n
+createHash` finds it) showed `createHash("sha256").update(text)`, which
+hashes UTF-8, and a publish of a non-ASCII file confirmed it.
 
 The same check applies before designing a behavior that depends on another
-tool. The RFC wanted `ez publish` to compare hashes before uploading. bend
-2.0.25 has no way to report the hash without uploading, so the item was
-resolved as "no change", documented in the requirement's wording, and the
-workaround that did exist (a dead hub address and a scraped progress line)
-was rejected in writing because it relies on output bend does not promise.
+tool. ez originally wanted `ez publish` to compare hashes before
+uploading, but bend 2.0.25 has no way to report the hash without
+uploading, so the guarantee was scoped to what bend actually supports.
 
 ## Sorting the findings
 
 Put each finding under one heading, with "Confirmed" or "by reading":
 
-- **Behavior the code guarantees that no requirement mentions.** Often
-  good quantified laws with no requirement (ez's ledger model laws became
-  EZ-LED-1 to 5).
+- **Behavior the code guarantees that no law file states.** Often good
+  quantified laws that deserve a named guarantee.
 - **Behavior that looks accidental.** Candidates for a fix, a guarantee,
   or nothing. Do not decide here; list them for the maintainer.
-- **Requirements with no corresponding code.** The draft promised
-  something nobody built (ez's `ez: <area>:` error prefix).
-- **Bugs.** The code breaks a requirement everyone agrees on.
+- **Documented claims with no corresponding code.** Things promised in a
+  README or comment that nobody built.
+- **Bugs.** The code breaks a behavior everyone agrees on.
 
-Keep findings "recorded, not resolved". The RFC carries a REVIEW item for
-each one a requirement depends on.
+Keep findings "recorded, not resolved" until the maintainer rules on the
+decision list in stage 2.
 
 ## For a linter: rules against their headers
 

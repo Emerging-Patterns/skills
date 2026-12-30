@@ -20,16 +20,15 @@ are doing the work alone; the per-PR checks still apply.
 
 A PR is one decided behavior change, one work package, or one phase step.
 Mixing them makes the PR description unable to say what changed and how it
-was checked, which is the record reviewers rely on. The RFC's decided
-behavior changes and the design doc's work packages are the natural PR
-list; the DAG says which can run in parallel.
+was checked, which is the record reviewers rely on. The decided behavior
+changes and work packages are the natural PR list; the DAG says which can
+run in parallel.
 
 ## Briefing an agent
 
 Give each agent:
 
-- the goal as the RFC or design doc states it, with the section to read,
-  and the guarantees it should prove or leave partly proved;
+- the goal and the guarantees it should prove or leave partly proved;
 - current main as the base, not a tagged release (an agent briefed against
   a release re-derives work that already merged);
 - the exact checks to run and report: the proof gate count, bolt's error
@@ -81,7 +80,8 @@ Read the diff for things that pass every check and are still wrong:
 - a closed law, a `tests/*.bend` file, or a trusted comment added without
   a reason;
 - a decision left inside IO where a pure function would fit;
-- the law files, the RFC and the inventory not updated together.
+- a law file's prose not updated alongside the behavior or proofs it
+  describes.
 
 Send it back with the specific problem rather than fixing it yourself, so
 the agent's worktree and report stay consistent.
@@ -107,7 +107,7 @@ resumed.
   public and permanent. Use a local oracle hub (ez's `check/serve.bend`)
   or a dead address, and know the limits of each.
 - **Never put model identifiers in repository artifacts**: code, docs,
-  commit messages beyond the session's attribution lines, law files, RFCs.
+  commit messages beyond the session's attribution lines, or law files.
 - Never lower a bolt level to get a PR green; that is a policy decision
   for the maintainer.
 - Never push to or merge into main without the checks having run.
