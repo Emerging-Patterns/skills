@@ -62,7 +62,7 @@ checks (each still goes through the steps above):
 
 ## Other bolt features (CLI, LSP, grading, scope)
 
-These follow the World model in `docs/rfc/bolt-spec.md`. The lint run's
+These follow the World/planner model. The lint run's
 planner takes the listed directories and read files as values, decides
 everything, and returns lines plus an exit status. The LSP is a step
 function from messages to replies and asks. Put new decisions there, not in

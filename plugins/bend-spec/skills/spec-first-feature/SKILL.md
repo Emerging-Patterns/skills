@@ -42,11 +42,8 @@ follow them, because they change faster than this skill does:
   reaches is a proof file, and whatever main.bend reaches is code, even
   when a law imports it.
 - `bolt.bend` at the root: are `closed` and `coverage` errors? A
-  `def trace()` there is left from the SPEC.md layout; on a bolt with #257
-  it is an unknown-setting finding (C011), so delete it.
-- `docs/rfc/*-spec.md`: the World/planner design and the decided behavior
-  changes, if your change touches a command. Older RFCs name guarantees by
-  the requirement IDs they had before `laws/`.
+  `def trace()` there is left from the old SPEC.md layout; on a bolt with
+  #257 it is an unknown-setting finding (C011), so delete it.
 
 Then read the reference file for the repo you're in:
 

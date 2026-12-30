@@ -45,7 +45,7 @@ For every behavior change, build master's binary and the branch's, run the
 same cases with each in scratch directories, and record both results in
 the PR, usually as a table of case and result. This catches a change that
 does more than it says, and it is the evidence a reviewer uses to confirm
-the change is the one the RFC decided. Give each binary its own scratch
+the change matches the decided behavior. Give each binary its own scratch
 directories and build output path, so one run cannot read the other's
 state.
 
@@ -87,12 +87,12 @@ a format), do not decide which is right from comments or docs.
    service: ez's `tests/publish.bend` runs `bend --publish` against a local
    oracle hub (`check/serve.bend`) and compares its hash with ez's. A
    public upload cannot be undone (see orchestration.md).
-4. Record the evidence in the RFC's REVIEW item and in the PR.
+4. Record the evidence in the PR description.
 
 Also use the tool's source to check a design is possible before designing
 it. `bend --publish` accepts no option that stops between hashing and
-uploading, so "compare before upload" could not be built; the RFC says
-so, and the requirement promises only what can be kept.
+uploading, so "compare before upload" could not be built; the law file
+prose promises only what can be kept.
 
 ## The catalog
 

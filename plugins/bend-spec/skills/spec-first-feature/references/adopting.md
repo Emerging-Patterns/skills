@@ -18,9 +18,9 @@ The end state, whichever way you get there:
   `proofs/<Name>.bend`. Shared definitions in `laws/defs/<Topic>.bend`,
   shared lemmas in `proofs/lemmas/<Topic>.bend`, each named for what it
   holds and starting with a one-line comment saying what it is.
-- No requirement IDs, no tag lines, no status fields, and no trust table.
-  A migrated project keeps its old table as `docs/SPEC.md`, a record the
-  RFCs' IDs point into; nothing reads it.
+- No requirement IDs, no tag lines, no status fields, no trust table, and
+  no `SPEC.md` or `docs/rfc/` files. Once migrated, delete `SPEC.md`; git
+  history keeps the old table.
 
 ## Migrating from SPEC.md
 
@@ -72,10 +72,8 @@ split_laws.py <pair-dir> <names.json> [--spec SPEC.md] [--group-names g.json] [-
    writes for a row whose laws were split across pairs: after the merge
    they are one file.
 7. **Edit the prose.** Write the root LAWS.bend header the way bolt's and
-   eztoml's read: what the laws cover, the gate, and where the reasoning
-   lives (an RFC that names guarantees by their old IDs says so). A row the
-   converter marked pending says in its prose what is proved and what is
-   left.
+   eztoml's read: what the laws cover and the gate. A row the converter
+   marked pending says in its prose what is proved and what is left.
 8. **Move the trust rows into the code.** Each trust row, and each
    Trusted requirement row, goes one of three ways. One that holds for every
    Bend project (the checker is sound, the gate runner reads the first line)
@@ -83,12 +81,10 @@ split_laws.py <pair-dir> <names.json> [--spec SPEC.md] [--group-names g.json] [-
    dependency's law file in the prose of the guarantee that uses it. One
    specific to this project becomes a comment on the code that assumes it,
    in that module's header: `# Trusted, not proved: ...`.
-9. **Remove the IDs.** The converter rewrites an ID it has a name for into
-   the law file's path; replace the ones it reports by hand. Then move
-   SPEC.md to `docs/SPEC.md` (its links into `docs/` lose that prefix),
-   point the root LAWS.bend header at it as the table the files replaced,
-   and update AGENTS.md, the README and CI where they mention SPEC.md, its
-   rows, or `trace`.
+9. **Remove the IDs and delete `SPEC.md`.** The converter rewrites an ID it
+   has a name for into the law file's path; replace the ones it reports by
+   hand. Delete `SPEC.md`, and update AGENTS.md, the README, and CI where
+   they mention SPEC.md, its rows, or `trace`.
 10. **Gate, then lint.** `bend PROOF.bend` prints `ALL PROOFS CHECK` as its
     first line, then `bolt` over the whole tree is clean. The converter
     folds lines over 120 wide; a parameter line it cannot fold gets a
@@ -133,9 +129,9 @@ files by hand.
    the README.
 
 This is the short form, for a library whose laws are few and mostly
-quantified already. When the inventory turns up many closed laws, IO
-decisions no law can reach, or behavior the maintainer has to rule on, use
-the `analyze-specify-prove` skill instead: it covers the full audit, the
-RFC and the rollout.
+quantified already. When the audit turns up many closed laws, IO decisions
+no law can reach, or behavior the maintainer has to rule on, use the
+`analyze-specify-prove` skill instead: it covers the full audit, decision
+list, and rollout.
 
 After this, new features in the project follow SKILL.md like any other.

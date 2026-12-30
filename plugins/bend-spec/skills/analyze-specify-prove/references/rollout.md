@@ -1,16 +1,14 @@
 # Prove: the rollout
 
-The worked examples are the Rollout sections of ez's and bolt's RFCs, and
-ez's `docs/rfc/ez-lock-planner.md`, the design for converting `ez lock`.
-The ez PRs #51 to #69 are the rollout as it happened, in order; their
-descriptions are good models for your own.
+The ez PRs #51 to #69 are a good model for rollout PR descriptions, and
+`src/lock/` in ez is the worked example of a command in planner form.
 
 ## Contents
 
 - Phases
 - Retiring closed laws
 - The World, the planner and the interpreter
-- The design doc, the spike and the work packages
+- The planner design, spike, and work packages
 - Law quality
 - Linter rules as guarantees
 - The gates in CI
@@ -26,15 +24,13 @@ guarantee cannot be proved before the change it depends on.
 | Phase | ez | bolt |
 | :---- | :---- | :---- |
 | Preliminary | lint clean under bolt v0.8.1 with the law rules at warn, `mkLint` in the flake checks (#52) | a branch ruleset on `main` so the gate binds anything (a repository setting, not a PR) |
-| One | SPEC.md from the RFC; 67 closed laws and the last 8 refactor-equivalence laws deleted; 53 kept as `# toward` trails; `hash_perm` tagged (#51); strict closed-law rule on (#53) | SPEC.md; all 257 closed laws deleted; `closed` made strict; law files moved so they cover the code |
-| Two | the traceability rule on | the cheap rows that need no World (config, output, CLI) |
-| Three | the World and planner for the most important command, then its rows | token rules, then tree rules by how often they fire |
-| Later | one command per phase, each ending with its rows proved | the lint planner, `trace`, the checker oracle, the LSP |
+| One | Law files landed under `laws/` and `proofs/`; closed laws deleted; strict `closed` rule turned on | Law files landed; all 257 closed laws deleted; `closed` made strict |
+| Two | The cheap guarantees that need no World (config, output, CLI) | The cheap guarantees that need no World (config, output, CLI) |
+| Three | The World and planner for the most important command, then its guarantees | Token rules, then tree rules by how often they fire |
+| Later | One command per phase, each ending with its guarantees proved | The lint planner, the checker oracle, the LSP |
 
-Both kept their requirement list in SPEC.md, checked by bolt's `trace`
-rule, which bolt#257 removed. A project starting now lands law files in
-phase one (spec-first-feature's `references/adopting.md`) and has no
-traceability step.
+A project starting now lands law files in phase one (spec-first-feature's
+`references/adopting.md`); there is no `SPEC.md` or traceability step.
 
 Order the proving by cost, cheap and structural first: order independence,
 framing, refusals, then content properties like round trips. This proves
@@ -110,10 +106,11 @@ functions of the parsed source, the lint run becomes a planner over
 listings and file texts, and the LSP becomes a step function from messages
 to replies and asks.
 
-## The design doc, the spike and the work packages
+## The planner design, spike, and work packages
 
-Before converting a large area, write a design doc
-(`docs/rfc/<project>-<area>-planner.md`) and get it accepted. ez's has:
+Before converting a large area, sketch the planner design in working notes
+or the conversation (do not commit a `docs/rfc/` file) and get the open
+questions accepted:
 
 - what the area reads today, with source lines, and which reads the World
   keeps;
@@ -127,20 +124,16 @@ Before converting a large area, write a design doc
 - a **spike**: the riskiest law proved against the real checker, in a
   directory nothing imports, inside the proof gate. ez's spike proved
   `clone_reproduces` and the hardest string lemmas of the lock round trip,
-  which is why the design could say no guarantee in the phase looked
-  expensive enough to leave trusted. Delete the spike when the real planner lands;
-- open questions as REVIEW items with a recommendation each, all resolved
-  by the maintainer before work starts;
-- **work packages** with a dependency DAG (an ASCII diagram in a
-  single-cell table) and a table of scope, needs and effort. Start the
-  independent ones in parallel. ez's WP0 (shared lemmas), WP1 (plain
-  planner) and WP8 (an independent hash law) started at once;
+  which is why the plan could say no guarantee in the phase looked
+  expensive enough to leave trusted. Delete the spike when the real planner
+  lands;
+- open questions with a recommendation each, all resolved by the
+  maintainer before work starts;
+- **work packages** with a dependency DAG and a table of scope, needs and
+  effort. Start the independent ones in parallel. ez's WP0 (shared lemmas),
+  WP1 (plain planner) and WP8 (an independent hash law) started at once;
 - risks, including cost. ez measured the demand loop's cost in WP1 before
   WP2 built on it (0.21 s to 0.53 s on its own lock), and recorded it.
-
-Add an Update note at the top of the design doc as packages land, saying
-where the code differs from the sketches, and keep the inventory's
-progress table current.
 
 ## Law quality
 
@@ -188,8 +181,7 @@ them:
 - **Premise form.** A step law holds wherever the words before leave the
   walker in the state it names: `for pre, st, h_at: {walk(pre, start) == st}`,
   then the claim about the next word from `st`. It never replays `pre`, and
-  it covers every reachable state at once (REVIEW-W1 in shake's
-  `docs/rfc/shake-walker-proofs.md`).
+  it covers every reachable state at once.
 - **One lemma per arm, composed along the dispatch.** For each function
   the step dispatches through, a lemma with that function's parameters
   plus the invariant's premises, proved by matching its first Bool or
